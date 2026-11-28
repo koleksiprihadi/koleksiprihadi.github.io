@@ -1,0 +1,10 @@
+{
+  "name": "Teks JP → ID",
+  "short_name": "Teks JP",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1f2937",
+  "icons": []
+}
