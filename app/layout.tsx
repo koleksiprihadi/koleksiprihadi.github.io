@@ -1,14 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Teks JP → ID",
-  description: "Baca teks Jepang: romaji, arti per kata, dan terjemahan Indonesia.",
+  description: "Foto tulisan Jepang dan baca romaji, arti per kata, dan terjemahan Indonesia. Berjalan offline di HP.",
   manifest: "/manifest.webmanifest",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1f2937",
+  themeColor: "#eceff0",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

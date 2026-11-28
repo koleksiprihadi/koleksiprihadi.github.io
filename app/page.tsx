@@ -1,187 +1,73 @@
-"use client";
-
-import { useState } from "react";
-import { recognizeJapanese, type OcrResult } from "@/lib/ocr";
-import { toRomaji } from "@/lib/romaji";
-import { translateToIndonesian } from "@/lib/terjemahan";
-import { cleanJapaneseSpacing, splitLines } from "@/lib/teks";
-import { cariArti, type Entri } from "@/lib/kamus";
-import { pecahKata, perluArti } from "@/lib/analisis";
-import { cariBarisUtuh, cariFrasa, type EntriMemori } from "@/lib/memori";
-
-type KataArti = {
-  permukaan: string;
-  romaji: string;
-  arti: Entri | null;
-};
-
-type Baris = {
-  jepang: string;
-  romaji: string;
-  indonesia: string | null;
-  sumber?: "memori" | "api";
-  galatTerjemahan?: string;
-  kata?: KataArti[];
-  frasa?: EntriMemori[];
-};
-
-export default function Home() {
-  const [vertical, setVertical] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState<string | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
-  const [ocr, setOcr] = useState<OcrResult | null>(null);
-  const [baris, setBaris] = useState<Baris[]>([]);
-  const [error, setError] = useState<string | null>(null);
-
-  async function onPick(file: File | undefined) {
-    if (!file) return;
-    setError(null);
-    setOcr(null);
-    setBaris([]);
-    setPreview(URL.createObjectURL(file));
-    setBusy(true);
-    try {
-      setStatus("Membaca teks…");
-      const hasil = await recognizeJapanese(file, { vertical });
-      setOcr(hasil);
-      const garis = splitLines(cleanJapaneseSpacing(hasil.text));
-
-      setStatus("Membuat romaji…");
-      const dasar: Baris[] = [];
-      for (const g of garis) {
-        dasar.push({ jepang: g, romaji: await toRomaji(g), indonesia: null });
-      }
-      setBaris(dasar);
-
-      setStatus("Mencari arti per kata…");
-      for (const b of dasar) {
-        const kata = await pecahKata(b.jepang);
-        const hasilKata: KataArti[] = [];
-        for (const k of kata.filter(perluArti)) {
-          hasilKata.push({
-            permukaan: k.permukaan,
-            romaji: await toRomaji(k.permukaan),
-            arti: await cariArti(k.dasar),
-          });
-        }
-        b.kata = hasilKata;
-      }
-      setBaris([...dasar]);
-
-      setStatus("Menerjemahkan ke Indonesia…");
-      const hasilTerjemah: Baris[] = [];
-      for (const b of dasar) {
-        const frasa = await cariFrasa(b.jepang).catch(() => []);
-        const utuh = await cariBarisUtuh(b.jepang).catch(() => null);
-        if (utuh) {
-          hasilTerjemah.push({ ...b, indonesia: utuh.terjemahan, sumber: "memori", frasa });
-          continue;
-        }
-        try {
-          const id = await translateToIndonesian(b.jepang);
-          hasilTerjemah.push({ ...b, indonesia: id, sumber: "api", frasa });
-        } catch (e) {
-          hasilTerjemah.push({
-            ...b,
-            indonesia: null,
-            frasa,
-            galatTerjemahan: e instanceof Error ? e.message : "Terjemahan gagal",
-          });
-        }
-      }
-      setBaris(hasilTerjemah);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Proses gagal. Coba foto lain.");
-    } finally {
-      setBusy(false);
-      setStatus(null);
-    }
-  }
-
+export default function Beranda() {
   return (
-    <main style={{ padding: 24, fontFamily: "system-ui, sans-serif", maxWidth: 640 }}>
-      <h1>Teks JP → ID</h1>
-      <p>Foto teks Jepang. OCR dan romaji berjalan di perangkatmu. Terjemahan butuh internet.</p>
+    <main className="wadah" style={{ paddingTop: "3rem", paddingBottom: "3rem" }}>
+      <header>
+        <p className="catatan" style={{ margin: 0 }}>Teks JP → ID</p>
+      </header>
 
-      <label style={{ display: "block", marginBottom: 12 }}>
-        <input type="checkbox" checked={vertical} onChange={(e) => setVertical(e.target.checked)} />{" "}
-        Teks vertikal (tategaki)
-      </label>
-
-      <input
-        type="file"
-        accept="image/*"
-        capture="environment"
-        disabled={busy}
-        onChange={(e) => onPick(e.target.files?.[0])}
-      />
-
-      {busy && status && <p>{status} (pertama kali bisa lebih lama karena memuat model)</p>}
-      {error && <p role="alert">{error}</p>}
-
-      {preview && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={preview} alt="Foto yang dipilih" style={{ maxWidth: "100%", marginTop: 16 }} />
-      )}
-
-      {ocr && (
-        <p style={{ marginTop: 16 }}>
-          Keyakinan OCR: <strong>{ocr.confidence}%</strong>
-          {ocr.angle !== 0 && <> · diluruskan {ocr.angle}°</>}
-          {ocr.confidence < 70 && <> · keyakinan rendah, coba foto yang lebih tegak</>}
+      <section style={{ marginTop: "2.5rem" }}>
+        <h1 className="judul" style={{ fontSize: "var(--teks-3xl)" }}>
+          Foto tulisan Jepang, baca artinya dalam beberapa detik.
+        </h1>
+        <p className="lembut" style={{ fontSize: "var(--teks-besar)", marginTop: "1rem" }}>
+          Untuk kemasan, label, papan, dan formulir. Kamu dapat tulisan asli, cara bacanya dengan huruf latin, dan terjemahannya.
         </p>
-      )}
+        <p style={{ marginTop: "1.75rem" }}>
+          <a className="tombol tombol-utama" href="/translate/">Buka pemindai</a>
+        </p>
+      </section>
 
-      {baris.map((b, i) => (
-        <section
-          key={i}
-          style={{ borderTop: "1px solid #e5e7eb", padding: "12px 0" }}
-        >
-          <div style={{ fontSize: 20 }}>{b.jepang}</div>
-          <div style={{ color: "#4b5563", fontStyle: "italic" }}>{b.romaji}</div>
-          <div>
-            {b.indonesia ?? (b.galatTerjemahan ? `(${b.galatTerjemahan})` : "…")}
-            {b.sumber && (
-              <span style={{ fontSize: 12, color: "#9ca3af" }}>
-                {" "}· {b.sumber === "memori" ? "dari memori terkurasi" : "dari MyMemory"}
-              </span>
-            )}
+      <section aria-label="Contoh hasil" style={{ marginTop: "3rem" }}>
+        <article className="kartu" style={{ padding: "1.25rem 1.25rem 1.5rem" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start", gap: "1rem" }}>
+            <p className="jepang" style={{ fontSize: "var(--teks-xl)", margin: 0 }}>賞味期限2027年8月</p>
+            <span className="hanko" aria-hidden="true">読</span>
           </div>
-          {b.frasa && b.frasa.length > 0 && (
-            <ul style={{ listStyle: "none", padding: 0, margin: "6px 0 0", fontSize: 14, color: "#374151" }}>
-              {b.frasa.map((f, j) => (
-                <li key={j}>
-                  <strong>{f.ja}</strong> = {f.id}
-                </li>
-              ))}
-            </ul>
-          )}
-          {b.kata && b.kata.length > 0 && (
-            <ul style={{ listStyle: "none", padding: 0, margin: "8px 0 0", fontSize: 14 }}>
-              {b.kata.map((k, j) => (
-                <li key={j} style={{ padding: "2px 0" }}>
-                  <strong>{k.permukaan}</strong>{" "}
-                  <span style={{ color: "#6b7280" }}>{k.romaji}</span>
-                  {" — "}
-                  {k.arti ? (
-                    <>
-                      {k.arti.arti}
-                      {k.arti.bacaan && <span style={{ color: "#9ca3af" }}> ({k.arti.bacaan})</span>}
-                    </>
-                  ) : (
-                    <span style={{ color: "#9ca3af" }}>arti tidak ditemukan</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      ))}
+          <p className="kata-romaji" style={{ fontSize: "var(--teks-besar)", margin: "0.5rem 0 0" }}>
+            shōmi kigen 2027 nen 8 tsuki
+          </p>
+          <p style={{ margin: "0.75rem 0 0", fontSize: "var(--teks-besar)" }}>
+            Batas konsumsi terbaik: Agustus 2027
+          </p>
+          <p className="catatan" style={{ margin: "1rem 0 0" }}>
+            Contoh tampilan hasil. Hasil sebenarnya bergantung pada kejelasan foto.
+          </p>
+        </article>
+      </section>
 
-      <footer style={{ marginTop: 32, fontSize: 12, color: "#6b7280" }}>
-        Arti kata: JMdict © Electronic Dictionary Research and Development Group, CC BY-SA 4.0 (via kotobako-data).
-        Memori terjemahan: data/terjemahan-ja-id.json di repo ini (lisensi CC BY 4.0). Terjemahan dari MyMemory butuh internet.
+      <section aria-labelledby="cara" style={{ marginTop: "3.5rem" }}>
+        <h2 id="cara" className="judul" style={{ fontSize: "var(--teks-xl)" }}>Cara pakainya</h2>
+        <ol style={{ paddingLeft: "1.25rem", marginTop: "1rem" }}>
+          <li style={{ marginBottom: "0.75rem" }}>Ambil foto atau pilih gambar dari galeri.</li>
+          <li style={{ marginBottom: "0.75rem" }}>Teks Jepang dibaca di perangkat, lalu diberi romaji.</li>
+          <li>Ketuk "Per kata" untuk melihat arti setiap kata.</li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="offline" style={{ marginTop: "3rem" }}>
+        <h2 id="offline" className="judul" style={{ fontSize: "var(--teks-xl)" }}>Apa yang jalan tanpa internet</h2>
+        <ul style={{ paddingLeft: "1.25rem", marginTop: "1rem" }}>
+          <li style={{ marginBottom: "0.5rem" }}>Membaca teks Jepang dari foto.</li>
+          <li style={{ marginBottom: "0.5rem" }}>Romaji dan arti per kata Inggris.</li>
+          <li style={{ marginBottom: "0.5rem" }}>Terjemahan untuk frasa yang sudah ada di memori terkurasi.</li>
+        </ul>
+        <p className="lembut" style={{ marginTop: "1rem" }}>
+          Terjemahan kalimat yang tidak ada di memori memerlukan internet. Fotomu diproses di perangkat dan tidak dikirim ke server kami.
+        </p>
+      </section>
+
+      <section aria-labelledby="ikut" style={{ marginTop: "3rem" }}>
+        <h2 id="ikut" className="judul" style={{ fontSize: "var(--teks-xl)" }}>Ikut menambah memori</h2>
+        <p className="lembut" style={{ marginTop: "0.75rem" }}>
+          Memori terjemahan adalah file terbuka di repo ini. Frasa baru dan koreksi bisa dikirim lewat pull request.
+        </p>
+        <p style={{ marginTop: "1rem" }}>
+          <a href="https://github.com/koleksiprihadi/koleksiprihadi.github.io/blob/main/CONTRIBUTING.md">Panduan kontribusi</a>
+        </p>
+      </section>
+
+      <footer className="catatan" style={{ marginTop: "4rem" }}>
+        Arti kata: JMdict (CC BY-SA 4.0). OCR: Tesseract.js. Romaji: kuroshiro.
       </footer>
     </main>
   );
