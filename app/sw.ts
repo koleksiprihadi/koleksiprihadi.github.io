@@ -23,7 +23,7 @@ const serwist = new Serwist({
     },
     {
       // Model OCR dan worker/core WebAssembly: simpan permanen agar offline
-      matcher: /\/(tessdata|ocr-core|dict|kamus)\//,
+      matcher: /\/(tessdata|ocr-core|dict|kamus|memori)\//,
       handler: new CacheFirst({
         cacheName: "ocr-assets",
         plugins: [new ExpirationPlugin({ maxEntries: 40 })],

@@ -7,6 +7,7 @@ import { translateToIndonesian } from "@/lib/terjemahan";
 import { cleanJapaneseSpacing, splitLines } from "@/lib/teks";
 import { cariArti, type Entri } from "@/lib/kamus";
 import { pecahKata, perluArti } from "@/lib/analisis";
+import { cariBarisUtuh, cariFrasa, type EntriMemori } from "@/lib/memori";
 
 type KataArti = {
   permukaan: string;
@@ -18,8 +19,10 @@ type Baris = {
   jepang: string;
   romaji: string;
   indonesia: string | null;
+  sumber?: "memori" | "api";
   galatTerjemahan?: string;
   kata?: KataArti[];
+  frasa?: EntriMemori[];
 };
 
 export default function Home() {
@@ -69,11 +72,20 @@ export default function Home() {
       setStatus("Menerjemahkan ke Indonesia…");
       const hasilTerjemah: Baris[] = [];
       for (const b of dasar) {
+        const frasa = await cariFrasa(b.jepang).catch(() => []);
+        const utuh = await cariBarisUtuh(b.jepang).catch(() => null);
+        if (utuh) {
+          hasilTerjemah.push({ ...b, indonesia: utuh.terjemahan, sumber: "memori", frasa });
+          continue;
+        }
         try {
-          hasilTerjemah.push({ ...b, indonesia: await translateToIndonesian(b.jepang) });
+          const id = await translateToIndonesian(b.jepang);
+          hasilTerjemah.push({ ...b, indonesia: id, sumber: "api", frasa });
         } catch (e) {
           hasilTerjemah.push({
             ...b,
+            indonesia: null,
+            frasa,
             galatTerjemahan: e instanceof Error ? e.message : "Terjemahan gagal",
           });
         }
@@ -130,7 +142,21 @@ export default function Home() {
           <div style={{ color: "#4b5563", fontStyle: "italic" }}>{b.romaji}</div>
           <div>
             {b.indonesia ?? (b.galatTerjemahan ? `(${b.galatTerjemahan})` : "…")}
+            {b.sumber && (
+              <span style={{ fontSize: 12, color: "#9ca3af" }}>
+                {" "}· {b.sumber === "memori" ? "dari memori terkurasi" : "dari MyMemory"}
+              </span>
+            )}
           </div>
+          {b.frasa && b.frasa.length > 0 && (
+            <ul style={{ listStyle: "none", padding: 0, margin: "6px 0 0", fontSize: 14, color: "#374151" }}>
+              {b.frasa.map((f, j) => (
+                <li key={j}>
+                  <strong>{f.ja}</strong> = {f.id}
+                </li>
+              ))}
+            </ul>
+          )}
           {b.kata && b.kata.length > 0 && (
             <ul style={{ listStyle: "none", padding: 0, margin: "8px 0 0", fontSize: 14 }}>
               {b.kata.map((k, j) => (
@@ -155,7 +181,7 @@ export default function Home() {
 
       <footer style={{ marginTop: 32, fontSize: 12, color: "#6b7280" }}>
         Arti kata: JMdict © Electronic Dictionary Research and Development Group, CC BY-SA 4.0 (via kotobako-data).
-        Terjemahan kalimat: MyMemory, butuh internet.
+        Memori terjemahan: data/terjemahan-ja-id.json di repo ini (lisensi CC BY 4.0). Terjemahan dari MyMemory butuh internet.
       </footer>
     </main>
   );

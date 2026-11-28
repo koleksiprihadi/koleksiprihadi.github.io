@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "node scripts/copy-ocr-assets.mjs && node scripts/build-kamus.mjs && next dev",
-    "prebuild": "node scripts/copy-ocr-assets.mjs && node scripts/build-kamus.mjs",
+    "dev": "node scripts/copy-ocr-assets.mjs && node scripts/build-kamus.mjs && node scripts/build-memori.mjs && next dev",
+    "prebuild": "node scripts/copy-ocr-assets.mjs && node scripts/build-kamus.mjs && node scripts/build-memori.mjs",
     "build": "next build --webpack",
     "lint": "tsc --noEmit"
   },
