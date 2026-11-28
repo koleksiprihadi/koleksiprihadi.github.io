@@ -67,18 +67,17 @@ export default function Home() {
       setBaris([...dasar]);
 
       setStatus("Menerjemahkan ke Indonesia…");
-      const hasilTerjemah = await Promise.all(
-        dasar.map(async (b): Promise<Baris> => {
-          try {
-            return { ...b, indonesia: await translateToIndonesian(b.jepang) };
-          } catch (e) {
-            return {
-              ...b,
-              galatTerjemahan: e instanceof Error ? e.message : "Terjemahan gagal",
-            };
-          }
-        }),
-      );
+      const hasilTerjemah: Baris[] = [];
+      for (const b of dasar) {
+        try {
+          hasilTerjemah.push({ ...b, indonesia: await translateToIndonesian(b.jepang) });
+        } catch (e) {
+          hasilTerjemah.push({
+            ...b,
+            galatTerjemahan: e instanceof Error ? e.message : "Terjemahan gagal",
+          });
+        }
+      }
       setBaris(hasilTerjemah);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Proses gagal. Coba foto lain.");

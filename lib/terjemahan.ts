@@ -30,8 +30,19 @@ export async function translateToIndonesian(text: string): Promise<string> {
   const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=ja|id`;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Terjemahan gagal (${res.status})`);
-  const json = (await res.json()) as { responseData?: { translatedText?: string } };
+  const json = (await res.json()) as {
+    responseStatus?: number | string;
+    responseDetails?: string;
+    responseData?: { translatedText?: string };
+  };
+  // MyMemory sering membalas HTTP 200 dengan peringatan kuota sebagai teks terjemahan
+  if (String(json.responseStatus) !== "200") {
+    throw new Error(json.responseDetails || "Layanan terjemahan menolak permintaan");
+  }
   const out = json.responseData?.translatedText?.trim() ?? "";
+  if (!out || out.toUpperCase().startsWith("MYMEMORY WARNING")) {
+    throw new Error("Kuota terjemahan habis, coba lagi nanti");
+  }
   if (out) {
     cache[clean] = out;
     saveCache(cache);

@@ -1,6 +1,6 @@
 import { defaultCache } from "@serwist/next/worker";
 import type { PrecacheEntry, SerwistGlobalConfig } from "serwist";
-import { CacheFirst, ExpirationPlugin, Serwist } from "serwist";
+import { CacheFirst, ExpirationPlugin, NetworkOnly, Serwist } from "serwist";
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -16,6 +16,11 @@ const serwist = new Serwist({
   clientsClaim: true,
   navigationPreload: true,
   runtimeCaching: [
+    {
+      // Permintaan lintas-domain (misalnya API terjemahan) langsung ke jaringan
+      matcher: ({ url }) => url.origin !== self.location.origin,
+      handler: new NetworkOnly(),
+    },
     {
       // Model OCR dan worker/core WebAssembly: simpan permanen agar offline
       matcher: /\/(tessdata|ocr-core|dict|kamus)\//,
