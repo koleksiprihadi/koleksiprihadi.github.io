@@ -1,12 +1,26 @@
 :root {
-  --tinta: #1b1d3a;
-  --tinta-lembut: #5a5f7d;
-  --kaca: rgba(255, 255, 255, 0.42);
-  --kaca-kuat: rgba(255, 255, 255, 0.7);
-  --kaca-garis: rgba(255, 255, 255, 0.7);
-  --bayangan: 0 10px 40px rgba(60, 50, 140, 0.14);
-  --hanko: #c0392b;
-  --hanko-lembut: rgba(192, 57, 43, 0.12);
+  /* Palet Terjema by TeknoMaven */
+  --navy: #0b1f44;
+  --royal: #1e40ff;
+  --electric: #3b82f6;
+  --cyan: #06b6d4;
+  --cyan-terang: #67e8f9;
+  --putih: #ffffff;
+  --biru-muda: #eff6ff;
+  --slate: #475569;
+  --biru-abu: #94a3b8;
+
+  --tinta: var(--navy);
+  --tinta-lembut: var(--slate);
+  --kaca: rgba(255, 255, 255, 0.5);
+  --kaca-kuat: rgba(255, 255, 255, 0.78);
+  --kaca-garis: rgba(255, 255, 255, 0.75);
+  --bayangan: 0 12px 40px rgba(11, 31, 68, 0.14);
+  --gradien-utama: linear-gradient(135deg, #0b1f44 0%, #06b6d4 100%);
+  --aksen: var(--royal);
+  /* Merah hanya untuk arti peringatan (babi/alkohol), bukan untuk brand */
+  --peringatan: #c62828;
+  --peringatan-lembut: rgba(198, 40, 40, 0.12);
 
   --font-judul: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --font-jepang: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif;
@@ -32,17 +46,17 @@ body {
   font-size: var(--teks);
   line-height: 1.6;
   background:
-    radial-gradient(60% 50% at 0% 0%, #c7d2fe 0%, transparent 70%),
-    radial-gradient(55% 45% at 100% 20%, #fbcfe8 0%, transparent 70%),
-    radial-gradient(60% 55% at 40% 100%, #a5f3fc 0%, transparent 70%),
-    #eef0fb;
+    radial-gradient(60% 50% at 0% 0%, #67e8f9 0%, transparent 70%),
+    radial-gradient(55% 45% at 100% 20%, #3b82f6 0%, transparent 70%),
+    radial-gradient(60% 55% at 40% 100%, #bfdbfe 0%, transparent 70%),
+    #eff6ff;
   background-attachment: fixed;
 }
 
 a { color: inherit; }
 
 :focus-visible {
-  outline: 3px solid var(--hanko);
+  outline: 3px solid var(--royal);
   outline-offset: 3px;
 }
 
@@ -85,7 +99,7 @@ a { color: inherit; }
   min-height: 48px;
   padding: 0.7rem 1.25rem;
   border-radius: 999px;
-  border: 1px solid rgba(27, 29, 58, 0.12);
+  border: 1px solid rgba(11, 31, 68, 0.12);
   background: var(--kaca-kuat);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
@@ -100,10 +114,10 @@ a { color: inherit; }
 .tombol:active { transform: scale(0.98); }
 
 .tombol-utama {
-  background: linear-gradient(135deg, #d24a3a, var(--hanko));
+  background: var(--gradien-utama);
   border-color: transparent;
   color: #fff;
-  box-shadow: 0 8px 22px rgba(192, 57, 43, 0.35);
+  box-shadow: 0 8px 22px rgba(6, 182, 212, 0.35);
 }
 
 .tombol:disabled { opacity: 0.5; cursor: progress; }
@@ -114,9 +128,9 @@ a { color: inherit; }
   width: 2.6rem;
   height: 2.6rem;
   border-radius: 8px;
-  background: var(--hanko-lembut);
-  border: 2px solid var(--hanko);
-  color: var(--hanko);
+  background: rgba(30, 64, 255, 0.1);
+  border: 2px solid var(--royal);
+  color: var(--royal);
   font-family: var(--font-jepang);
   font-size: 1.3rem;
   line-height: 1;
@@ -153,14 +167,14 @@ dialog.kata-dialog {
   border: 1px solid var(--kaca-garis);
   border-radius: var(--radius);
   padding: 0;
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.88);
   -webkit-backdrop-filter: blur(28px) saturate(180%);
   backdrop-filter: blur(28px) saturate(180%);
   color: var(--tinta);
-  box-shadow: 0 24px 60px rgba(40, 30, 110, 0.25);
+  box-shadow: 0 24px 60px rgba(11, 31, 68, 0.25);
 }
 
-dialog.kata-dialog::backdrop { background: rgba(27, 29, 58, 0.25); }
+dialog.kata-dialog::backdrop { background: rgba(11, 31, 68, 0.3); }
 
 /* Di HP, popup naik dari bawah seperti lembar (sheet) */
 @media (max-width: 640px) {
@@ -183,7 +197,7 @@ dialog.kata-dialog::backdrop { background: rgba(27, 29, 58, 0.25); }
   grid-template-columns: 6.5rem 1fr;
   gap: 0.25rem 1rem;
   padding: 0.7rem 0;
-  border-top: 1px solid rgba(27, 29, 58, 0.08);
+  border-top: 1px solid rgba(11, 31, 68, 0.08);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -195,30 +209,30 @@ dialog.kata-dialog::backdrop { background: rgba(27, 29, 58, 0.25); }
 .kepala { display: grid; gap: 0.9rem; padding: 0.5rem 0 1.1rem; }
 .merek { display: flex; align-items: center; gap: 0.75rem; }
 .merek-tanda {
-  display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 12px;
-  background: linear-gradient(135deg, #d24a3a, var(--hanko)); color: #fff;
-  font-family: var(--font-jepang); font-size: 1.25rem; box-shadow: 0 6px 16px rgba(192,57,43,0.3);
+  width: 3rem; height: 3rem; border-radius: 14px; object-fit: contain;
+  background: #fff; box-shadow: 0 6px 16px rgba(11,31,68,0.18);
 }
+.logo-hero { width: min(70%, 260px); height: auto; margin: 0 auto 1rem; display: block; }
 .merek-nama { font-size: 1.35rem; line-height: 1; }
 
 .segmen {
   display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 999px;
-  background: rgba(255,255,255,0.45); border: 1px solid var(--kaca-garis);
+  background: rgba(255,255,255,0.5); border: 1px solid var(--kaca-garis);
   -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
 }
 .segmen-item {
   text-align: center; padding: 0.6rem 0.5rem; border-radius: 999px; text-decoration: none;
   font-weight: 600; color: var(--tinta-lembut); min-height: 44px; display: flex; align-items: center; justify-content: center;
 }
-.segmen-item[aria-current="page"] { background: #fff; color: var(--tinta); box-shadow: 0 4px 14px rgba(60,50,140,0.14); }
+.segmen-item[aria-current="page"] { background: var(--gradien-utama); color: #fff; box-shadow: 0 4px 14px rgba(6,182,212,0.3); }
 
 /* Sorotan indikasi */
-.sorot { border-radius: 6px; padding: 0 0.25rem; color: #fff; background: var(--hanko); }
-.sorot-kuning { background: #d99a00; color: #1b1d3a; }
+.sorot { border-radius: 6px; padding: 0 0.25rem; color: #fff; background: var(--peringatan); }
+.sorot-kuning { background: #f5b400; color: var(--navy); }
 
 .banner-halal {
   border-radius: 18px; padding: 0.9rem 1rem; display: grid; gap: 0.35rem;
-  background: rgba(192,57,43,0.12); border: 1px solid rgba(192,57,43,0.35);
+  background: var(--peringatan-lembut); border: 1px solid rgba(198,40,40,0.35);
 }
 
 .chip {

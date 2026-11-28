@@ -6,7 +6,9 @@ export default function Beranda() {
       <Kepala aktif="beranda" />
 
       <section className="kaca" style={{ padding: "1.5rem 1.25rem 1.6rem" }}>
-        <p className="catatan" style={{ margin: 0 }}>Foto tulisan Jepang</p>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo.png" alt="Terjema by TeknoMaven" className="logo-hero" />
+        <p className="catatan" style={{ margin: 0, textAlign: "center" }}>Foto tulisan Jepang</p>
         <h1 className="judul" style={{ fontSize: "var(--teks-3xl)", marginTop: "0.6rem" }}>
           Baca kemasan, label, dan formulir Jepang dalam beberapa detik.
         </h1>

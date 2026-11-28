@@ -137,7 +137,7 @@ export default function Pemindai() {
         </p>
       )}
       {error && (
-        <p role="alert" className="kaca" style={{ marginTop: "1rem", padding: "0.9rem 1rem", color: "var(--hanko)" }}>
+        <p role="alert" className="kaca" style={{ marginTop: "1rem", padding: "0.9rem 1rem", color: "var(--peringatan)" }}>
           {error}
         </p>
       )}

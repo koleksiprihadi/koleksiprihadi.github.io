@@ -5,7 +5,8 @@ export default function Kepala({ aktif }: Props) {
   return (
     <header className="kepala">
       <div className="merek">
-        <span className="merek-tanda" aria-hidden="true">読</span>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/icon-mark.png" alt="" className="merek-tanda" />
         <div>
           <div className="judul merek-nama">Terjema</div>
           <div className="catatan">by TeknoMaven</div>
