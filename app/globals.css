@@ -1,35 +1,42 @@
 :root {
-  --kertas: #eceff0;
-  --tinta: #1d2421;
-  --tinta-lembut: #56605b;
-  --garis: #c7cfc9;
-  --permukaan: #f7f9f8;
-  --hanko: #b3261e;
+  --tinta: #1b1d3a;
+  --tinta-lembut: #5a5f7d;
+  --kaca: rgba(255, 255, 255, 0.42);
+  --kaca-kuat: rgba(255, 255, 255, 0.7);
+  --kaca-garis: rgba(255, 255, 255, 0.7);
+  --bayangan: 0 10px 40px rgba(60, 50, 140, 0.14);
+  --hanko: #c0392b;
+  --hanko-lembut: rgba(192, 57, 43, 0.12);
 
   --font-judul: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --font-jepang: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif;
   --font-isi: system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  /* Skala 1,25 */
   --teks-kecil: 0.8rem;
   --teks: 1rem;
-  --teks-besar: 1.25rem;
-  --teks-xl: 1.563rem;
-  --teks-2xl: 1.953rem;
-  --teks-3xl: clamp(2.2rem, 5vw, 3.05rem);
+  --teks-besar: 1.2rem;
+  --teks-xl: 1.5rem;
+  --teks-2xl: 1.9rem;
+  --teks-3xl: clamp(2.1rem, 8vw, 3rem);
+  --radius: 24px;
 }
 
 * { box-sizing: border-box; }
-
 html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
-  background: var(--kertas);
+  min-height: 100vh;
   color: var(--tinta);
   font-family: var(--font-isi);
   font-size: var(--teks);
   line-height: 1.6;
+  background:
+    radial-gradient(60% 50% at 0% 0%, #c7d2fe 0%, transparent 70%),
+    radial-gradient(55% 45% at 100% 20%, #fbcfe8 0%, transparent 70%),
+    radial-gradient(60% 55% at 40% 100%, #a5f3fc 0%, transparent 70%),
+    #eef0fb;
+  background-attachment: fixed;
 }
 
 a { color: inherit; }
@@ -40,9 +47,9 @@ a { color: inherit; }
 }
 
 .wadah {
-  max-width: 44rem;
+  max-width: 32rem;
   margin: 0 auto;
-  padding: 1.25rem;
+  padding: 1rem 1rem calc(7rem + env(safe-area-inset-bottom));
 }
 
 .judul {
@@ -53,99 +60,133 @@ a { color: inherit; }
   margin: 0;
 }
 
-.jepang {
-  font-family: var(--font-jepang);
-  line-height: 1.5;
+.jepang { font-family: var(--font-jepang); line-height: 1.5; }
+.lembut { color: var(--tinta-lembut); }
+.catatan { font-size: var(--teks-kecil); color: var(--tinta-lembut); line-height: 1.5; }
+
+/* Kaca: panel buram dengan latar yang tembus */
+.kaca, .kartu {
+  background: var(--kaca);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid var(--kaca-garis);
+  border-radius: var(--radius);
+  box-shadow: var(--bayangan), inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
-.lembut { color: var(--tinta-lembut); }
+
+
 
 .tombol {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
   min-height: 48px;
-  padding: 0.7rem 1.2rem;
-  border: 1.5px solid var(--tinta);
-  background: transparent;
+  padding: 0.7rem 1.25rem;
+  border-radius: 999px;
+  border: 1px solid rgba(27, 29, 58, 0.12);
+  background: var(--kaca-kuat);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   color: var(--tinta);
   font: inherit;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
-  border-radius: 2px;
+  -webkit-tap-highlight-color: transparent;
 }
 
+.tombol:active { transform: scale(0.98); }
+
 .tombol-utama {
-  background: var(--hanko);
-  border-color: var(--hanko);
+  background: linear-gradient(135deg, #d24a3a, var(--hanko));
+  border-color: transparent;
   color: #fff;
+  box-shadow: 0 8px 22px rgba(192, 57, 43, 0.35);
 }
 
 .tombol:disabled { opacity: 0.5; cursor: progress; }
 
-.kartu {
-  background: var(--permukaan);
-  border: 1px solid var(--garis);
-  border-radius: 2px;
-}
-
 .hanko {
   display: inline-grid;
   place-items: center;
-  width: 2.4rem;
-  height: 2.4rem;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 8px;
+  background: var(--hanko-lembut);
   border: 2px solid var(--hanko);
   color: var(--hanko);
   font-family: var(--font-jepang);
   font-size: 1.3rem;
   line-height: 1;
-  border-radius: 3px;
 }
 
-.baris {
-  padding: 1.25rem 0;
-  border-top: 1px solid var(--garis);
+/* Bilah bawah: aksi utama selalu terjangkau jempol */
+.bilah-bawah {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.55);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border-top: 1px solid var(--kaca-garis);
 }
 
-.baris:first-child { border-top: 0; }
-
-.kata-romaji {
-  color: var(--tinta-lembut);
-  font-size: var(--teks-kecil);
-  letter-spacing: 0.01em;
+.bilah-isi {
+  max-width: 32rem;
+  margin: 0 auto;
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.catatan {
-  font-size: var(--teks-kecil);
-  color: var(--tinta-lembut);
-  line-height: 1.5;
-}
+.kata-romaji { color: var(--tinta-lembut); font-size: var(--teks-kecil); letter-spacing: 0.01em; }
 
 dialog.kata-dialog {
-  width: min(34rem, calc(100% - 2rem));
+  width: min(32rem, calc(100% - 2rem));
   max-height: 80vh;
-  border: 1px solid var(--garis);
-  border-radius: 2px;
+  border: 1px solid var(--kaca-garis);
+  border-radius: var(--radius);
   padding: 0;
-  background: var(--permukaan);
+  background: rgba(255, 255, 255, 0.85);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
   color: var(--tinta);
+  box-shadow: 0 24px 60px rgba(40, 30, 110, 0.25);
 }
 
-dialog.kata-dialog::backdrop { background: rgb(29 36 33 / 0.45); }
+dialog.kata-dialog::backdrop { background: rgba(27, 29, 58, 0.25); }
 
-.kata-dialog-isi { padding: 1.25rem; overflow: auto; max-height: 80vh; }
+/* Di HP, popup naik dari bawah seperti lembar (sheet) */
+@media (max-width: 640px) {
+  dialog.kata-dialog {
+    margin: auto auto 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 78vh;
+    border-radius: 28px 28px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+.kata-dialog-isi { padding: 1.25rem; overflow: auto; max-height: 78vh; }
 
 .daftar-kata { list-style: none; padding: 0; margin: 0; }
 
 .daftar-kata li {
   display: grid;
-  grid-template-columns: 6rem 1fr;
+  grid-template-columns: 6.5rem 1fr;
   gap: 0.25rem 1rem;
-  padding: 0.6rem 0;
-  border-top: 1px solid var(--garis);
+  padding: 0.7rem 0;
+  border-top: 1px solid rgba(27, 29, 58, 0.08);
 }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
+  .tombol:active { transform: none; }
 }

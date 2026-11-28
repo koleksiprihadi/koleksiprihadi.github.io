@@ -1,6 +1,6 @@
 export default function Beranda() {
   return (
-    <main className="wadah" style={{ paddingTop: "3rem", paddingBottom: "3rem" }}>
+    <main className="wadah" style={{ paddingTop: "2.5rem" }}>
       <header>
         <p className="catatan" style={{ margin: 0 }}>Teks JP → ID</p>
       </header>
@@ -17,8 +17,8 @@ export default function Beranda() {
         </p>
       </section>
 
-      <section aria-label="Contoh hasil" style={{ marginTop: "3rem" }}>
-        <article className="kartu" style={{ padding: "1.25rem 1.25rem 1.5rem" }}>
+      <section aria-label="Contoh hasil" style={{ marginTop: "2.5rem" }}>
+        <article className="kaca" style={{ padding: "1.25rem 1.25rem 1.5rem" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start", gap: "1rem" }}>
             <p className="jepang" style={{ fontSize: "var(--teks-xl)", margin: 0 }}>賞味期限2027年8月</p>
             <span className="hanko" aria-hidden="true">読</span>
