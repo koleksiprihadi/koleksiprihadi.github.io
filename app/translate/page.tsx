@@ -7,17 +7,18 @@ import { cleanJapaneseSpacing, splitLines } from "@/lib/teks";
 import { cariArti } from "@/lib/kamus";
 import { pecahKata, perluArti } from "@/lib/analisis";
 import { cariBarisUtuh, cariFrasa, type EntriMemori } from "@/lib/memori";
-import { translateToIndonesian } from "@/lib/terjemahan";
+import { sudahDiaktifkan, terjemahkanNllb } from "@/lib/nllb";
 import { cariIndikasi, kategoriTerberat, muatIndikasi, type Indikasi, type Temuan } from "@/lib/halal";
 import KataDialog, { type KataTampil } from "@/components/KataDialog";
 import Sorot from "@/components/Sorot";
 import Kepala from "@/components/Kepala";
+import PengaturanNllb from "@/components/PengaturanNllb";
 
 type Baris = {
   jepang: string;
   romaji: string;
   indonesia: string | null;
-  sumber?: "memori" | "api";
+  sumber?: "memori" | "nllb";
   galat?: string;
   kata: KataTampil[];
   frasa: EntriMemori[];
@@ -101,8 +102,12 @@ export default function Pemindai() {
           hasilTerjemah.push({ ...b, indonesia: utuh.terjemahan, sumber: "memori" });
           continue;
         }
+        if (!sudahDiaktifkan()) {
+          hasilTerjemah.push({ ...b, galat: "Centang NLLB-200 di atas untuk terjemahan mesin" });
+          continue;
+        }
         try {
-          hasilTerjemah.push({ ...b, indonesia: await translateToIndonesian(b.jepang), sumber: "api" });
+          hasilTerjemah.push({ ...b, indonesia: await terjemahkanNllb(b.jepang), sumber: "nllb" });
         } catch (e) {
           hasilTerjemah.push({ ...b, galat: e instanceof Error ? e.message : "Terjemahan gagal" });
         }
@@ -130,6 +135,8 @@ export default function Pemindai() {
           Teks vertikal
         </label>
       </section>
+
+      <PengaturanNllb />
 
       {busy && status && (
         <p role="status" className="kaca catatan" style={{ marginTop: "1rem", padding: "0.9rem 1rem" }}>
@@ -187,7 +194,7 @@ export default function Pemindai() {
             </p>
             {(b.sumber || b.frasa.length > 0) && (
               <p className="catatan" style={{ margin: "0.5rem 0 0" }}>
-                {b.sumber === "memori" ? "Dari memori terkurasi" : b.sumber === "api" ? "Dari MyMemory" : null}
+                {b.sumber === "memori" ? "Dari memori terkurasi" : b.sumber === "nllb" ? "Dari NLLB-200 di perangkat" : null}
                 {b.sumber && b.frasa.length > 0 ? " · " : null}
                 {b.frasa.length > 0 ? `Dikenali: ${b.frasa.map((f) => f.ja).join(", ")}` : null}
               </p>
@@ -208,7 +215,7 @@ export default function Pemindai() {
       <KataDialog judul={dialog?.judul ?? ""} kata={dialog?.kata ?? null} onClose={() => setDialog(null)} />
 
       <footer className="catatan" style={{ marginTop: "2rem" }}>
-        Arti kata: JMdict (CC BY-SA 4.0). Memori dan daftar indikasi: folder data/ di repo ini.
+        Arti kata: JMdict (CC BY-SA 4.0). Terjemahan mesin: NLLB-200 oleh Meta (CC BY-NC 4.0, nonkomersial). Memori dan daftar indikasi: folder data/ di repo ini.
       </footer>
 
       <div className="bilah-bawah">

@@ -22,8 +22,8 @@ const serwist = new Serwist({
       handler: new NetworkOnly(),
     },
     {
-      // Model OCR dan worker/core WebAssembly: simpan permanen agar offline
-      matcher: /\/(tessdata|ocr-core|dict|kamus|memori)\//,
+      // Model OCR, runtime WebAssembly, dan data: simpan permanen agar offline
+      matcher: /\/(tessdata|ocr-core|dict|kamus|memori|ort)\//,
       handler: new CacheFirst({
         cacheName: "ocr-assets",
         plugins: [new ExpirationPlugin({ maxEntries: 40 })],

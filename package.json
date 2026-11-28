@@ -3,12 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "node scripts/copy-ocr-assets.mjs && node scripts/build-kamus.mjs && node scripts/build-memori.mjs && next dev",
-    "prebuild": "node scripts/copy-ocr-assets.mjs && node scripts/build-kamus.mjs && node scripts/build-memori.mjs",
+    "dev": "node scripts/copy-ocr-assets.mjs && node scripts/build-kamus.mjs && node scripts/build-memori.mjs && node scripts/copy-nllb-assets.mjs && next dev",
+    "prebuild": "node scripts/copy-ocr-assets.mjs && node scripts/build-kamus.mjs && node scripts/build-memori.mjs && node scripts/copy-nllb-assets.mjs",
     "build": "next build --webpack",
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "@serwist/next": "^9.6.0",
     "@tesseract.js-data/jpn": "^1.0.0",
     "@tesseract.js-data/jpn_vert": "^1.0.0",
