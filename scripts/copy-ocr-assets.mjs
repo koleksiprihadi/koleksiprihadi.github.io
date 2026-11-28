@@ -22,3 +22,10 @@ for (const f of readdirSync(coreDir)) {
   if (/^tesseract-core-.*lstm.*\.(js|wasm|wasm\.js)$/.test(f)) copyFileSync(join(coreDir, f), join(coreOut, f));
 }
 console.log("OCR assets disalin ke public/tessdata dan public/ocr-core");
+
+// Kamus kuromoji untuk romaji offline (dipakai kuroshiro)
+const dictOut = join(root, "public", "dict");
+mkdirSync(dictOut, { recursive: true });
+const dictSrc = join(root, "node_modules", "kuromoji", "dict");
+for (const f of readdirSync(dictSrc)) copyFileSync(join(dictSrc, f), join(dictOut, f));
+console.log("Kamus kuromoji disalin ke public/dict");
