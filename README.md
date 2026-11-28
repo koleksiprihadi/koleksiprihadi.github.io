@@ -1,4 +1,4 @@
-# Teks JP → ID
+# Terjema by TeknoMaven
 
 ## Memori terjemahan
 

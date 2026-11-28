@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Teks JP → ID",
+  title: "Terjema by TeknoMaven",
   description: "Foto tulisan Jepang dan baca romaji, arti per kata, dan terjemahan Indonesia. Berjalan offline di HP.",
   manifest: "/manifest.webmanifest",
 };

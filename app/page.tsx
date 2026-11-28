@@ -2,7 +2,7 @@ export default function Beranda() {
   return (
     <main className="wadah" style={{ paddingTop: "2.5rem" }}>
       <header>
-        <p className="catatan" style={{ margin: 0 }}>Teks JP → ID</p>
+        <p className="catatan" style={{ margin: 0 }}><span className="judul" style={{ fontSize: "1.1rem", color: "var(--tinta)" }}>Terjema</span> by TeknoMaven</p>
       </header>
 
       <section style={{ marginTop: "2.5rem" }}>

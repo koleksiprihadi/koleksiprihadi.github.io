@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { recognizeJapanese, type OcrResult } from "@/lib/ocr";
 import { toRomaji } from "@/lib/romaji";
-import { cleanJapaneseSpacing, gabungKalimat, splitLines } from "@/lib/teks";
+import { cleanJapaneseSpacing, splitLines } from "@/lib/teks";
 import { cariArti } from "@/lib/kamus";
 import { pecahKata, perluArti } from "@/lib/analisis";
 import { cariBarisUtuh, cariFrasa, type EntriMemori } from "@/lib/memori";
@@ -41,8 +41,7 @@ export default function Pemindai() {
       setStatus("Membaca teks");
       const hasil = await recognizeJapanese(file, { vertical });
       setOcr(hasil);
-      const baris = splitLines(cleanJapaneseSpacing(hasil.text));
-      const daftar = gabungKalimat(baris);
+      const daftar = splitLines(cleanJapaneseSpacing(hasil.text));
 
       setStatus("Membuat romaji dan arti");
       const dasar: Kalimat[] = [];
@@ -96,7 +95,7 @@ export default function Pemindai() {
     <main className="wadah">
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.5rem 0 1rem" }}>
         <a href="/" className="catatan" style={{ textDecoration: "none" }}>← Beranda</a>
-        <span className="judul" style={{ fontSize: "var(--teks-large, 1.2rem)" }}>Pindai</span>
+        <span className="judul" style={{ fontSize: "1.2rem" }}>Terjema</span>
       </header>
 
       <section className="kaca" style={{ padding: "1.25rem" }}>
@@ -170,7 +169,7 @@ export default function Pemindai() {
 
       <div className="bilah-bawah">
         <div className="bilah-isi">
-          <span className="catatan">{kalimat.length > 0 ? `${kalimat.length} kalimat` : "Belum ada foto"}</span>
+          <span className="catatan">{kalimat.length > 0 ? `${kalimat.length} baris` : "Belum ada foto"}</span>
           <label className="tombol tombol-utama" style={{ cursor: busy ? "progress" : "pointer" }}>
             {busy ? "Memproses…" : "Ambil foto"}
             <input
