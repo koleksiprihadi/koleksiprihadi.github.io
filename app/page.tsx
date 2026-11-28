@@ -5,12 +5,21 @@ import { recognizeJapanese, type OcrResult } from "@/lib/ocr";
 import { toRomaji } from "@/lib/romaji";
 import { translateToIndonesian } from "@/lib/terjemahan";
 import { cleanJapaneseSpacing, splitLines } from "@/lib/teks";
+import { cariArti, type Entri } from "@/lib/kamus";
+import { pecahKata, perluArti } from "@/lib/analisis";
+
+type KataArti = {
+  permukaan: string;
+  romaji: string;
+  arti: Entri | null;
+};
 
 type Baris = {
   jepang: string;
   romaji: string;
   indonesia: string | null;
   galatTerjemahan?: string;
+  kata?: KataArti[];
 };
 
 export default function Home() {
@@ -41,6 +50,21 @@ export default function Home() {
         dasar.push({ jepang: g, romaji: await toRomaji(g), indonesia: null });
       }
       setBaris(dasar);
+
+      setStatus("Mencari arti per kata…");
+      for (const b of dasar) {
+        const kata = await pecahKata(b.jepang);
+        const hasilKata: KataArti[] = [];
+        for (const k of kata.filter(perluArti)) {
+          hasilKata.push({
+            permukaan: k.permukaan,
+            romaji: await toRomaji(k.permukaan),
+            arti: await cariArti(k.dasar),
+          });
+        }
+        b.kata = hasilKata;
+      }
+      setBaris([...dasar]);
 
       setStatus("Menerjemahkan ke Indonesia…");
       const hasilTerjemah = await Promise.all(
@@ -108,8 +132,32 @@ export default function Home() {
           <div>
             {b.indonesia ?? (b.galatTerjemahan ? `(${b.galatTerjemahan})` : "…")}
           </div>
+          {b.kata && b.kata.length > 0 && (
+            <ul style={{ listStyle: "none", padding: 0, margin: "8px 0 0", fontSize: 14 }}>
+              {b.kata.map((k, j) => (
+                <li key={j} style={{ padding: "2px 0" }}>
+                  <strong>{k.permukaan}</strong>{" "}
+                  <span style={{ color: "#6b7280" }}>{k.romaji}</span>
+                  {" — "}
+                  {k.arti ? (
+                    <>
+                      {k.arti.arti}
+                      {k.arti.bacaan && <span style={{ color: "#9ca3af" }}> ({k.arti.bacaan})</span>}
+                    </>
+                  ) : (
+                    <span style={{ color: "#9ca3af" }}>arti tidak ditemukan</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       ))}
+
+      <footer style={{ marginTop: 32, fontSize: 12, color: "#6b7280" }}>
+        Arti kata: JMdict © Electronic Dictionary Research and Development Group, CC BY-SA 4.0 (via kotobako-data).
+        Terjemahan kalimat: MyMemory, butuh internet.
+      </footer>
     </main>
   );
 }

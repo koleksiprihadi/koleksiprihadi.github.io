@@ -18,7 +18,7 @@ const serwist = new Serwist({
   runtimeCaching: [
     {
       // Model OCR dan worker/core WebAssembly: simpan permanen agar offline
-      matcher: /\/(tessdata|ocr-core)\//,
+      matcher: /\/(tessdata|ocr-core|dict|kamus)\//,
       handler: new CacheFirst({
         cacheName: "ocr-assets",
         plugins: [new ExpirationPlugin({ maxEntries: 40 })],
