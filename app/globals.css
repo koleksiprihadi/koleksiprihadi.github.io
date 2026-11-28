@@ -190,3 +190,42 @@ dialog.kata-dialog::backdrop { background: rgba(27, 29, 58, 0.25); }
   * { transition: none !important; animation: none !important; }
   .tombol:active { transform: none; }
 }
+
+/* Kepala aplikasi */
+.kepala { display: grid; gap: 0.9rem; padding: 0.5rem 0 1.1rem; }
+.merek { display: flex; align-items: center; gap: 0.75rem; }
+.merek-tanda {
+  display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 12px;
+  background: linear-gradient(135deg, #d24a3a, var(--hanko)); color: #fff;
+  font-family: var(--font-jepang); font-size: 1.25rem; box-shadow: 0 6px 16px rgba(192,57,43,0.3);
+}
+.merek-nama { font-size: 1.35rem; line-height: 1; }
+
+.segmen {
+  display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 999px;
+  background: rgba(255,255,255,0.45); border: 1px solid var(--kaca-garis);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+}
+.segmen-item {
+  text-align: center; padding: 0.6rem 0.5rem; border-radius: 999px; text-decoration: none;
+  font-weight: 600; color: var(--tinta-lembut); min-height: 44px; display: flex; align-items: center; justify-content: center;
+}
+.segmen-item[aria-current="page"] { background: #fff; color: var(--tinta); box-shadow: 0 4px 14px rgba(60,50,140,0.14); }
+
+/* Sorotan indikasi */
+.sorot { border-radius: 6px; padding: 0 0.25rem; color: #fff; background: var(--hanko); }
+.sorot-kuning { background: #d99a00; color: #1b1d3a; }
+
+.banner-halal {
+  border-radius: 18px; padding: 0.9rem 1rem; display: grid; gap: 0.35rem;
+  background: rgba(192,57,43,0.12); border: 1px solid rgba(192,57,43,0.35);
+}
+
+.chip {
+  display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.6rem; border-radius: 999px;
+  font-size: var(--teks-kecil); background: rgba(255,255,255,0.7); border: 1px solid var(--kaca-garis);
+}
+
+.grid-fitur { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.fitur { padding: 1rem; border-radius: 20px; }
+.fitur-judul { font-weight: 700; margin: 0.35rem 0 0.15rem; }

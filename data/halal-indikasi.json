@@ -1,0 +1,242 @@
+[
+  {
+    "kata": "豚骨",
+    "bahasa": "ja",
+    "kategori": "babi"
+  },
+  {
+    "kata": "豚肉",
+    "bahasa": "ja",
+    "kategori": "babi"
+  },
+  {
+    "kata": "豚脂",
+    "bahasa": "ja",
+    "kategori": "babi"
+  },
+  {
+    "kata": "豚",
+    "bahasa": "ja",
+    "kategori": "babi"
+  },
+  {
+    "kata": "ポーク",
+    "bahasa": "ja",
+    "kategori": "babi"
+  },
+  {
+    "kata": "ラード",
+    "bahasa": "ja",
+    "kategori": "babi"
+  },
+  {
+    "kata": "ベーコン",
+    "bahasa": "ja",
+    "kategori": "babi"
+  },
+  {
+    "kata": "ハム",
+    "bahasa": "ja",
+    "kategori": "babi"
+  },
+  {
+    "kata": "ソーセージ",
+    "bahasa": "ja",
+    "kategori": "babi"
+  },
+  {
+    "kata": "日本酒",
+    "bahasa": "ja",
+    "kategori": "alkohol"
+  },
+  {
+    "kata": "清酒",
+    "bahasa": "ja",
+    "kategori": "alkohol"
+  },
+  {
+    "kata": "料理酒",
+    "bahasa": "ja",
+    "kategori": "alkohol"
+  },
+  {
+    "kata": "焼酎",
+    "bahasa": "ja",
+    "kategori": "alkohol"
+  },
+  {
+    "kata": "ビール",
+    "bahasa": "ja",
+    "kategori": "alkohol"
+  },
+  {
+    "kata": "ワイン",
+    "bahasa": "ja",
+    "kategori": "alkohol"
+  },
+  {
+    "kata": "ウイスキー",
+    "bahasa": "ja",
+    "kategori": "alkohol"
+  },
+  {
+    "kata": "ブランデー",
+    "bahasa": "ja",
+    "kategori": "alkohol"
+  },
+  {
+    "kata": "ラム酒",
+    "bahasa": "ja",
+    "kategori": "alkohol"
+  },
+  {
+    "kata": "洋酒",
+    "bahasa": "ja",
+    "kategori": "alkohol"
+  },
+  {
+    "kata": "リキュール",
+    "bahasa": "ja",
+    "kategori": "alkohol"
+  },
+  {
+    "kata": "梅酒",
+    "bahasa": "ja",
+    "kategori": "alkohol"
+  },
+  {
+    "kata": "チューハイ",
+    "bahasa": "ja",
+    "kategori": "alkohol"
+  },
+  {
+    "kata": "ハイボール",
+    "bahasa": "ja",
+    "kategori": "alkohol"
+  },
+  {
+    "kata": "カクテル",
+    "bahasa": "ja",
+    "kategori": "alkohol"
+  },
+  {
+    "kata": "みりん",
+    "bahasa": "ja",
+    "kategori": "alkohol"
+  },
+  {
+    "kata": "アルコール",
+    "bahasa": "ja",
+    "kategori": "alkohol"
+  },
+  {
+    "kata": "酒",
+    "bahasa": "ja",
+    "kategori": "alkohol"
+  },
+  {
+    "kata": "ゼラチン",
+    "bahasa": "ja",
+    "kategori": "perlu-dicek"
+  },
+  {
+    "kata": "動物油脂",
+    "bahasa": "ja",
+    "kategori": "perlu-dicek"
+  },
+  {
+    "kata": "動物性油脂",
+    "bahasa": "ja",
+    "kategori": "perlu-dicek"
+  },
+  {
+    "kata": "居酒屋",
+    "bahasa": "ja",
+    "kategori": "pengecualian"
+  },
+  {
+    "kata": "酒屋",
+    "bahasa": "ja",
+    "kategori": "pengecualian"
+  },
+  {
+    "kata": "酒造",
+    "bahasa": "ja",
+    "kategori": "pengecualian"
+  },
+  {
+    "kata": "babi",
+    "bahasa": "id",
+    "kategori": "babi"
+  },
+  {
+    "kata": "pork",
+    "bahasa": "id",
+    "kategori": "babi"
+  },
+  {
+    "kata": "lard",
+    "bahasa": "id",
+    "kategori": "babi"
+  },
+  {
+    "kata": "alkohol",
+    "bahasa": "id",
+    "kategori": "alkohol"
+  },
+  {
+    "kata": "alcohol",
+    "bahasa": "id",
+    "kategori": "alkohol"
+  },
+  {
+    "kata": "bir",
+    "bahasa": "id",
+    "kategori": "alkohol"
+  },
+  {
+    "kata": "beer",
+    "bahasa": "id",
+    "kategori": "alkohol"
+  },
+  {
+    "kata": "anggur",
+    "bahasa": "id",
+    "kategori": "alkohol"
+  },
+  {
+    "kata": "wine",
+    "bahasa": "id",
+    "kategori": "alkohol"
+  },
+  {
+    "kata": "sake",
+    "bahasa": "id",
+    "kategori": "alkohol"
+  },
+  {
+    "kata": "wiski",
+    "bahasa": "id",
+    "kategori": "alkohol"
+  },
+  {
+    "kata": "gelatin",
+    "bahasa": "id",
+    "kategori": "perlu-dicek"
+  },
+  {
+    "kata": "beralkohol",
+    "bahasa": "id",
+    "kategori": "alkohol"
+  },
+  {
+    "kata": "minuman keras",
+    "bahasa": "id",
+    "kategori": "alkohol"
+  },
+  {
+    "kata": "cocktail",
+    "bahasa": "id",
+    "kategori": "alkohol"
+  }
+]

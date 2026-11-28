@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { recognizeJapanese, type OcrResult } from "@/lib/ocr";
 import { toRomaji } from "@/lib/romaji";
 import { cleanJapaneseSpacing, splitLines } from "@/lib/teks";
@@ -8,9 +8,12 @@ import { cariArti } from "@/lib/kamus";
 import { pecahKata, perluArti } from "@/lib/analisis";
 import { cariBarisUtuh, cariFrasa, type EntriMemori } from "@/lib/memori";
 import { translateToIndonesian } from "@/lib/terjemahan";
+import { cariIndikasi, kategoriTerberat, muatIndikasi, type Indikasi, type Temuan } from "@/lib/halal";
 import KataDialog, { type KataTampil } from "@/components/KataDialog";
+import Sorot from "@/components/Sorot";
+import Kepala from "@/components/Kepala";
 
-type Kalimat = {
+type Baris = {
   jepang: string;
   romaji: string;
   indonesia: string | null;
@@ -26,15 +29,37 @@ export default function Pemindai() {
   const [status, setStatus] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [ocr, setOcr] = useState<OcrResult | null>(null);
-  const [kalimat, setKalimat] = useState<Kalimat[]>([]);
+  const [baris, setBaris] = useState<Baris[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [dialog, setDialog] = useState<{ judul: string; kata: KataTampil[] } | null>(null);
+  const [indikasi, setIndikasi] = useState<Indikasi[]>([]);
+
+  useEffect(() => {
+    muatIndikasi().then(setIndikasi).catch(() => setIndikasi([]));
+  }, []);
+
+  // Indikasi dihitung per baris, untuk teks Jepang dan terjemahan Indonesia
+  const temuanPerBaris = useMemo(
+    () =>
+      baris.map((b) => ({
+        ja: cariIndikasi(b.jepang, indikasi, "ja"),
+        id: b.indonesia ? cariIndikasi(b.indonesia, indikasi, "id") : ([] as Temuan[]),
+      })),
+    [baris, indikasi],
+  );
+
+  const jumlahBerIndikasi = temuanPerBaris.filter(
+    (t) => kategoriTerberat([...t.ja, ...t.id]) === "babi" || kategoriTerberat([...t.ja, ...t.id]) === "alkohol",
+  ).length;
+  const jumlahPerluDicek = temuanPerBaris.filter(
+    (t) => kategoriTerberat([...t.ja, ...t.id]) === "perlu-dicek",
+  ).length;
 
   async function onPick(file: File | undefined) {
     if (!file) return;
     setError(null);
     setOcr(null);
-    setKalimat([]);
+    setBaris([]);
     setPreview(URL.createObjectURL(file));
     setBusy(true);
     try {
@@ -44,9 +69,9 @@ export default function Pemindai() {
       const daftar = splitLines(cleanJapaneseSpacing(hasil.text));
 
       setStatus("Membuat romaji dan arti");
-      const dasar: Kalimat[] = [];
-      for (const k of daftar) {
-        const kataMentah = await pecahKata(k);
+      const dasar: Baris[] = [];
+      for (const g of daftar) {
+        const kataMentah = await pecahKata(g);
         const kata: KataTampil[] = [];
         for (const t of kataMentah.filter(perluArti)) {
           const arti = await cariArti(t.dasar);
@@ -59,17 +84,17 @@ export default function Pemindai() {
           });
         }
         dasar.push({
-          jepang: k,
-          romaji: await toRomaji(k),
+          jepang: g,
+          romaji: await toRomaji(g),
           indonesia: null,
           kata,
-          frasa: await cariFrasa(k).catch(() => []),
+          frasa: await cariFrasa(g).catch(() => []),
         });
       }
-      setKalimat([...dasar]);
+      setBaris([...dasar]);
 
       setStatus("Menerjemahkan");
-      const hasilTerjemah: Kalimat[] = [];
+      const hasilTerjemah: Baris[] = [];
       for (const b of dasar) {
         const utuh = await cariBarisUtuh(b.jepang).catch(() => null);
         if (utuh) {
@@ -82,7 +107,7 @@ export default function Pemindai() {
           hasilTerjemah.push({ ...b, galat: e instanceof Error ? e.message : "Terjemahan gagal" });
         }
       }
-      setKalimat(hasilTerjemah);
+      setBaris(hasilTerjemah);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Proses gagal. Coba foto lain.");
     } finally {
@@ -93,10 +118,7 @@ export default function Pemindai() {
 
   return (
     <main className="wadah">
-      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.5rem 0 1rem" }}>
-        <a href="/" className="catatan" style={{ textDecoration: "none" }}>← Beranda</a>
-        <span className="judul" style={{ fontSize: "1.2rem" }}>Terjema</span>
-      </header>
+      <Kepala aktif="pindai" />
 
       <section className="kaca" style={{ padding: "1.25rem" }}>
         <p className="judul" style={{ fontSize: "var(--teks-xl)" }}>Foto teks Jepang</p>
@@ -133,13 +155,35 @@ export default function Pemindai() {
         </p>
       )}
 
+      {jumlahBerIndikasi > 0 && (
+        <section className="banner-halal" role="status" style={{ marginTop: "1rem" }}>
+          <strong>Ada indikasi non-halal</strong>
+          <span className="catatan">
+            {jumlahBerIndikasi} baris mengandung kata babi atau alkohol (bertanda merah). Ini indikasi dari kata saja, bukan sertifikasi. Periksa label halal resmi.
+          </span>
+        </section>
+      )}
+      {jumlahPerluDicek > 0 && (
+        <p className="catatan" style={{ marginTop: "0.5rem" }}>
+          {jumlahPerluDicek} baris perlu dicek kehalalannya (bertanda kuning).
+        </p>
+      )}
+
       <div style={{ display: "grid", gap: "0.9rem", marginTop: "1rem" }}>
-        {kalimat.map((b, i) => (
+        {baris.map((b, i) => (
           <article key={i} className="kaca" style={{ padding: "1.1rem 1.1rem 1rem" }}>
-            <p className="jepang" style={{ fontSize: "var(--teks-xl)", margin: 0 }}>{b.jepang}</p>
+            <p className="jepang" style={{ fontSize: "var(--teks-xl)", margin: 0 }}>
+              <Sorot teks={b.jepang} temuan={temuanPerBaris[i]?.ja ?? []} />
+            </p>
             <p className="kata-romaji" style={{ fontSize: "var(--teks-besar)", margin: "0.4rem 0 0" }}>{b.romaji}</p>
             <p style={{ margin: "0.7rem 0 0", fontSize: "var(--teks-besar)" }}>
-              {b.indonesia ?? (b.galat ? <span className="lembut">{b.galat}</span> : <span className="lembut">…</span>)}
+              {b.indonesia ? (
+                <Sorot teks={b.indonesia} temuan={temuanPerBaris[i]?.id ?? []} />
+              ) : b.galat ? (
+                <span className="lembut">{b.galat}</span>
+              ) : (
+                <span className="lembut">…</span>
+              )}
             </p>
             {(b.sumber || b.frasa.length > 0) && (
               <p className="catatan" style={{ margin: "0.5rem 0 0" }}>
@@ -164,12 +208,12 @@ export default function Pemindai() {
       <KataDialog judul={dialog?.judul ?? ""} kata={dialog?.kata ?? null} onClose={() => setDialog(null)} />
 
       <footer className="catatan" style={{ marginTop: "2rem" }}>
-        Arti kata: JMdict (CC BY-SA 4.0). Memori terjemahan: data/terjemahan-ja-id.json.
+        Arti kata: JMdict (CC BY-SA 4.0). Memori dan daftar indikasi: folder data/ di repo ini.
       </footer>
 
       <div className="bilah-bawah">
         <div className="bilah-isi">
-          <span className="catatan">{kalimat.length > 0 ? `${kalimat.length} baris` : "Belum ada foto"}</span>
+          <span className="catatan">{baris.length > 0 ? `${baris.length} baris` : "Belum ada foto"}</span>
           <label className="tombol tombol-utama" style={{ cursor: busy ? "progress" : "pointer" }}>
             {busy ? "Memproses…" : "Ambil foto"}
             <input
