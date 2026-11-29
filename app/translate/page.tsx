@@ -13,6 +13,7 @@ import KataDialog, { type KataTampil } from "@/components/KataDialog";
 import Sorot from "@/components/Sorot";
 import Kepala from "@/components/Kepala";
 import PengaturanNllb from "@/components/PengaturanNllb";
+import VersiAplikasi from "@/components/VersiAplikasi";
 
 type Baris = {
   jepang: string;
@@ -215,6 +216,7 @@ export default function Pemindai() {
       <KataDialog judul={dialog?.judul ?? ""} kata={dialog?.kata ?? null} onClose={() => setDialog(null)} />
 
       <footer className="catatan" style={{ marginTop: "2rem" }}>
+        <VersiAplikasi />
         Arti kata: JMdict (CC BY-SA 4.0). Terjemahan mesin: NLLB-200 oleh Meta (CC BY-NC 4.0, nonkomersial). Memori dan daftar indikasi: folder data/ di repo ini.
       </footer>
 

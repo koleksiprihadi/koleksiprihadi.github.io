@@ -22,6 +22,11 @@ const serwist = new Serwist({
       handler: new NetworkOnly(),
     },
     {
+      // Penanda versi: selalu dari jaringan agar tahu build terbaru
+      matcher: ({ url }) => url.pathname === "/version.json",
+      handler: new NetworkOnly(),
+    },
+    {
       // Model OCR, runtime WebAssembly, dan data: simpan permanen agar offline
       matcher: /\/(tessdata|ocr-core|dict|kamus|memori|ort)\//,
       handler: new CacheFirst({
