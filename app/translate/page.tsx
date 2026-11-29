@@ -12,8 +12,6 @@ import { cariIndikasi, kategoriTerberat, muatIndikasi, type Indikasi, type Temua
 import KataDialog, { type KataTampil } from "@/components/KataDialog";
 import Sorot from "@/components/Sorot";
 import Kepala from "@/components/Kepala";
-import PengaturanNllb from "@/components/PengaturanNllb";
-import VersiAplikasi from "@/components/VersiAplikasi";
 
 type Baris = {
   jepang: string;
@@ -104,7 +102,7 @@ export default function Pemindai() {
           continue;
         }
         if (!sudahDiaktifkan()) {
-          hasilTerjemah.push({ ...b, galat: "Centang NLLB-200 di atas untuk terjemahan mesin" });
+          hasilTerjemah.push({ ...b, galat: "Aktifkan NLLB-200 di tab Pengaturan untuk terjemahan mesin" });
           continue;
         }
         try {
@@ -126,6 +124,12 @@ export default function Pemindai() {
     <main className="wadah">
       <Kepala aktif="pindai" />
 
+      {!sudahDiaktifkan() && (
+        <p className="kaca catatan" style={{ marginTop: "1rem", padding: "0.8rem 1rem" }}>
+          Terjemahan mesin belum aktif. Unduh model di <a href="/pengaturan/">Pengaturan</a>.
+        </p>
+      )}
+
       <section className="kaca" style={{ padding: "1.25rem" }}>
         <p className="judul" style={{ fontSize: "var(--teks-xl)" }}>Foto teks Jepang</p>
         <p className="lembut" style={{ margin: "0.4rem 0 0", fontSize: "var(--teks-kecil)" }}>
@@ -137,9 +141,6 @@ export default function Pemindai() {
         </label>
       </section>
 
-      <PengaturanNllb />
-
-      <VersiAplikasi />
 
       {busy && status && (
         <p role="status" className="kaca catatan" style={{ marginTop: "1rem", padding: "0.9rem 1rem" }}>

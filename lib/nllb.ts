@@ -1,10 +1,13 @@
 // Terjemahan mesin Jepang → Indonesia lewat NLLB-200 (distilled 600M, ONNX ter-kuantisasi) di perangkat.
-// Model TIDAK diunduh otomatis. Unduhan mulai hanya saat pengguna mencentang opsi (lihat komponen PengaturanNllb).
-// Setelah terunduh, model disimpan di Cache Storage (transformers-cache) dan bisa dipakai offline.
+// Model TIDAK diunduh otomatis: unduhan mulai hanya setelah pengguna mencentang opsi.
+// Unduhan bertahap dan bisa dilanjutkan (lihat unduhNllb.ts).
 
-export const MODEL_ID = "Xenova/nllb-200-distilled-600M";
-const NAMA_CACHE = "transformers-cache";
+import { MODEL_ID, hapusModel, sudahDiCache, unduhNllb } from "./unduhNllb";
+
+export { MODEL_ID, hapusModel };
+
 const KUNCI_AKTIF = "nllb-aktif";
+const KUNCI_SEDANG = "nllb-sedang"; // "1" selama unduhan berjalan; bila masih ada saat dibuka, lanjutkan
 
 export type TahapNllb = "belum" | "tersimpan" | "mengunduh" | "memuat" | "siap" | "gagal";
 
@@ -41,43 +44,83 @@ export function langgananNllb(f: () => void): () => void {
   };
 }
 
-export function sudahDiaktifkan(): boolean {
+function baca(kunci: string): string | null {
   try {
-    return localStorage.getItem(KUNCI_AKTIF) === "1";
+    return localStorage.getItem(kunci);
   } catch {
-    return false;
+    return null;
   }
 }
 
-export function simpanAktif(nilai: boolean) {
+function tulis(kunci: string, nilai: string | null) {
   try {
-    localStorage.setItem(KUNCI_AKTIF, nilai ? "1" : "0");
+    if (nilai === null) localStorage.removeItem(kunci);
+    else localStorage.setItem(kunci, nilai);
   } catch {
     // penyimpanan diblokir: abaikan
   }
 }
 
-// Cek tanpa mengunduh: apakah berkas model sudah ada di Cache Storage
-export async function cekTersimpan(): Promise<boolean> {
-  if (typeof caches === "undefined") return false;
-  try {
-    const cache = await caches.open(NAMA_CACHE);
-    const kunci = await cache.keys();
-    const berkasModel = kunci.filter((r) => r.url.includes("nllb-200-distilled-600M") && r.url.endsWith(".onnx"));
-    return berkasModel.length >= 2; // encoder + decoder
-  } catch {
-    return false;
-  }
+export function sudahDiaktifkan(): boolean {
+  return baca(KUNCI_AKTIF) === "1";
 }
 
-// Dipanggil saat halaman dibuka: hanya membaca status, tidak memuat apa pun
+export function simpanAktif(nilai: boolean) {
+  tulis(KUNCI_AKTIF, nilai ? "1" : "0");
+}
+
+// Dipanggil saat halaman dibuka: hanya membaca status, tidak memuat atau mengunduh apa pun
 export async function segarkanStatus() {
   if (status.tahap === "mengunduh" || status.tahap === "memuat" || status.tahap === "siap") return;
-  const ada = await cekTersimpan();
+  const ada = await sudahDiCache();
   ubah({ tahap: ada ? "tersimpan" : "belum", persen: 0, berkas: "", galat: undefined });
 }
 
-// Unduh (bila belum ada) lalu muat model ke memori. Hanya dipanggil dari centang atau saat menerjemahkan.
+// Dipanggil saat halaman kembali terlihat atau dibuka ulang. Lanjutkan unduhan yang terputus,
+// hanya jika pengguna sudah mencentang dan unduhan memang sedang berjalan saat terputus.
+export function lanjutkanBila() {
+  if (!sudahDiaktifkan() || baca(KUNCI_SEDANG) !== "1" || muatan || penerjemah) return;
+  muatNllb().catch(() => {});
+}
+
+// Unduh (bila belum lengkap) lalu muat model ke memori. Dipanggil dari centang atau saat menerjemahkan.
+export function muatNllb(): Promise<void> {
+  if (penerjemah) return Promise.resolve();
+  if (muatan) return muatan;
+
+  muatan = (async () => {
+    try {
+      if (!(await sudahDiCache())) {
+        tulis(KUNCI_SEDANG, "1");
+        ubah({ tahap: "mengunduh", persen: 0, berkas: "", galat: undefined });
+        await unduhNllb((k) => {
+          ubah({
+            tahap: "mengunduh",
+            persen: k.total ? Math.floor((k.diunduh * 100) / k.total) : 0,
+            berkas: k.berkas,
+          });
+        });
+      }
+      tulis(KUNCI_SEDANG, null);
+
+      ubah({ tahap: "memuat", persen: 100, berkas: "" });
+      const { pipeline, env } = await imporTransformers();
+      env.backends.onnx.wasm!.wasmPaths = "/ort/"; // runtime lokal, agar tetap jalan offline
+      penerjemah = (await pipeline("translation", MODEL_ID, { dtype: "q8" })) as unknown as Penerjemah;
+      ubah({ tahap: "siap", persen: 100, berkas: "" });
+    } catch (e) {
+      penerjemah = null;
+      // Potongan yang sudah tersimpan tetap ada; sedang-flag dibiarkan agar bisa dilanjutkan
+      ubah({ tahap: "gagal", galat: e instanceof Error ? e.message : "Unduhan gagal" });
+      throw e;
+    } finally {
+      muatan = null;
+    }
+  })();
+
+  return muatan;
+}
+
 // Modul transformers.js dimuat sebagai chunk terpisah; kegagalan jaringan sesaat dicoba ulang
 async function imporTransformers() {
   for (let i = 0; i < 3; i++) {
@@ -87,50 +130,15 @@ async function imporTransformers() {
       await new Promise((r) => setTimeout(r, 800 * (i + 1)));
     }
   }
-  throw new Error("Modul gagal dimuat. Tutup tab, buka ulang halaman, lalu centang lagi.");
+  throw new Error("Modul gagal dimuat. Buka ulang halaman, lalu centang lagi.");
 }
 
-export function muatNllb(): Promise<void> {
-  if (penerjemah) return Promise.resolve();
-  if (muatan) return muatan;
-
-  muatan = (async () => {
-    try {
-      const { pipeline, env } = await imporTransformers();
-      env.backends.onnx.wasm!.wasmPaths = "/ort/"; // runtime lokal, agar tetap jalan offline
-
-      const persenPerBerkas = new Map<string, number>();
-      const hitung = () => {
-        const nilai = [...persenPerBerkas.values()];
-        return nilai.length ? Math.round(nilai.reduce((a, b) => a + b, 0) / nilai.length) : 0;
-      };
-
-      ubah({ tahap: "mengunduh", persen: 0, berkas: "", galat: undefined });
-
-      penerjemah = (await pipeline("translation", MODEL_ID, {
-        dtype: "q8",
-        progress_callback: (p: { status: string; file?: string; progress?: number }) => {
-          if (!p.file) return;
-          if (p.status === "initiate") persenPerBerkas.set(p.file, 0);
-          if (p.status === "progress") persenPerBerkas.set(p.file, p.progress ?? 0);
-          if (p.status === "done") persenPerBerkas.set(p.file, 100);
-          if (p.status === "initiate" || p.status === "progress" || p.status === "done") {
-            ubah({ tahap: "mengunduh", persen: hitung(), berkas: p.file.split("/").pop() ?? p.file });
-          }
-        },
-      })) as unknown as Penerjemah;
-
-      ubah({ tahap: "siap", persen: 100, berkas: "" });
-    } catch (e) {
-      penerjemah = null;
-      ubah({ tahap: "gagal", galat: e instanceof Error ? e.message : "Gagal memuat model" });
-      throw e;
-    } finally {
-      muatan = null;
-    }
-  })();
-
-  return muatan;
+// Dipanggil saat hapus model dari pengaturan
+export async function hapusModelDanStatus() {
+  penerjemah = null;
+  tulis(KUNCI_SEDANG, null);
+  await hapusModel();
+  ubah({ tahap: "belum", persen: 0, berkas: "", galat: undefined });
 }
 
 export async function terjemahkanNllb(teks: string): Promise<string> {

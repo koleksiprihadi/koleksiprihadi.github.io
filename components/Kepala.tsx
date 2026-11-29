@@ -1,4 +1,4 @@
-type Props = { aktif: "beranda" | "pindai" };
+type Props = { aktif: "beranda" | "pindai" | "pengaturan" };
 
 /** Bagian atas aplikasi: merek dan navigasi dua tab yang bisa disentuh. */
 export default function Kepala({ aktif }: Props) {
@@ -15,6 +15,7 @@ export default function Kepala({ aktif }: Props) {
       <nav aria-label="Navigasi utama" className="segmen">
         <a href="/" className="segmen-item" aria-current={aktif === "beranda" ? "page" : undefined}>Beranda</a>
         <a href="/translate/" className="segmen-item" aria-current={aktif === "pindai" ? "page" : undefined}>Pindai</a>
+        <a href="/pengaturan/" className="segmen-item" aria-current={aktif === "pengaturan" ? "page" : undefined}>Pengaturan</a>
       </nav>
     </header>
   );
