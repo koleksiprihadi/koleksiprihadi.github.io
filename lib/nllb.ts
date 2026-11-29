@@ -78,13 +78,25 @@ export async function segarkanStatus() {
 }
 
 // Unduh (bila belum ada) lalu muat model ke memori. Hanya dipanggil dari centang atau saat menerjemahkan.
+// Modul transformers.js dimuat sebagai chunk terpisah; kegagalan jaringan sesaat dicoba ulang
+async function imporTransformers() {
+  for (let i = 0; i < 3; i++) {
+    try {
+      return await import("@huggingface/transformers");
+    } catch {
+      await new Promise((r) => setTimeout(r, 800 * (i + 1)));
+    }
+  }
+  throw new Error("Modul gagal dimuat. Tutup tab, buka ulang halaman, lalu centang lagi.");
+}
+
 export function muatNllb(): Promise<void> {
   if (penerjemah) return Promise.resolve();
   if (muatan) return muatan;
 
   muatan = (async () => {
     try {
-      const { pipeline, env } = await import("@huggingface/transformers");
+      const { pipeline, env } = await imporTransformers();
       env.backends.onnx.wasm!.wasmPaths = "/ort/"; // runtime lokal, agar tetap jalan offline
 
       const persenPerBerkas = new Map<string, number>();
